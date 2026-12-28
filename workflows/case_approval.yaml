@@ -1,0 +1,294 @@
+layout:
+  trigger:
+    x: 0.0
+    y: 0.0
+  viewport:
+    x: 0.0
+    y: 0.0
+    zoom: 1.0
+  actions:
+  - ref: act_or_not
+    x: 0.0
+    y: 1580.0
+  - ref: add_to_blocklist
+    x: -188.0
+    y: 1810.0
+  - ref: each_case
+    x: 0.0
+    y: 660.0
+  - ref: find_waiting
+    x: 0.0
+    y: 430.0
+  - ref: note_decision
+    x: 0.0
+    y: 2270.0
+  - ref: read_case
+    x: 0.0
+    y: 890.0
+  - ref: read_events
+    x: 0.0
+    y: 1120.0
+  - ref: settle
+    x: 0.0
+    y: 1350.0
+  - ref: update_blocked_case
+    x: -188.0
+    y: 2040.0
+  - ref: update_other_case
+    x: 188.0
+    y: 1810.0
+schedules:
+- inputs: {}
+  cron: null
+  every: PT1M
+  offset: null
+  start_at: null
+  end_at: null
+  timeout: 300.0
+  status: online
+case_trigger: null
+definition:
+  title: Case approval
+  description: Human approval for file triage. Asks for a decision on cases tagged
+    awaiting-approval, then blocks or not based on what a person set on the case.
+    No AI.
+  entrypoint:
+    expects: {}
+  actions:
+  - ref: act_or_not
+    description: Continue only if there is something to do
+    action: core.transform.reshape
+    args:
+      value: ${{ ACTIONS.settle.result.action }}
+    depends_on:
+    - settle
+    run_if: ${{ ACTIONS.settle.result.action != "wait" }}
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: add_to_blocklist
+    description: The approved action; if it fails the case stays in the queue
+    action: core.table.insert_rows
+    args:
+      rows_data: ${{ ACTIONS.settle.result.rows }}
+      table: blocklist
+      upsert: true
+    depends_on:
+    - act_or_not
+    run_if: ${{ FN.length(ACTIONS.settle.result.rows) > 0 }}
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: each_case
+    description: Handle each case on its own
+    action: core.transform.scatter
+    args:
+      collection: ${{ ACTIONS.find_waiting.result }}
+    depends_on:
+    - find_waiting
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: find_waiting
+    description: Cases waiting for a person
+    action: core.cases.search_cases
+    args:
+      limit: 100
+      order_by: created_at
+      sort: asc
+      tags:
+      - awaiting-approval
+    depends_on: []
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: note_decision
+    description: Record what happened on the case
+    action: core.cases.create_comment
+    args:
+      case_id: ${{ ACTIONS.each_case.result.id }}
+      content: ${{ ACTIONS.settle.result.comment }}
+    depends_on:
+    - update_blocked_case
+    - update_other_case
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: any
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: read_case
+    description: Read the case
+    action: core.cases.get_case
+    args:
+      case_id: ${{ ACTIONS.each_case.result.id }}
+    depends_on:
+    - each_case
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: read_events
+    description: Read who changed what
+    action: core.cases.list_case_events
+    args:
+      case_id: ${{ ACTIONS.each_case.result.id }}
+    depends_on:
+    - read_case
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: settle
+    description: Ask, approve, reject, or ignore a decision not made by a person
+    action: core.script.run_python
+    args:
+      allow_network: false
+      inputs:
+        case: ${{ ACTIONS.read_case.result }}
+        events: ${{ ACTIONS.read_events.result }}
+      script: "\"\"\"Stage 8: apply a person's decision on one case waiting for approval.\n\
+        \nRuns inside core.script.run_python with no network. Only a change that a\
+        \ signed-in\nperson made directly on the case counts. Workflows, agents and\
+        \ MCP clients cannot\napprove, even when they run with that person's account.\n\
+        \"\"\"\nBLOCK_AT = 3   # malicious detections before an indicator is proposed\
+        \ for blocking\nWAITING = \"awaiting-approval\"\nNEXT = \"**Next step:** \"\
+        \   # line written by summarize.py\n\n\ndef defang(value):\n    return value.replace(\"\
+        `\", \"%60\").replace(\"http\", \"hxxp\", 1).replace(\".\", \"[.]\")[:200]\n\
+        \n\ndef field(case, name):\n    fields = case.get(\"fields\") or {}\n    if\
+        \ isinstance(fields, list):\n        fields = {f.get(\"id\"): f.get(\"value\"\
+        ) for f in fields}\n    return fields.get(name)\n\n\ndef to_block(evidence):\n\
+        \    \"\"\"Indicators with enough detections, or listed by URLhaus as an exact\
+        \ match.\"\"\"\n    found = {}\n    for e in evidence:\n        if e.get(\"\
+        malicious\", 0) >= BLOCK_AT:\n            why = f\"{e['ref']}: {e['malicious']}\
+        \ malicious detections\"\n        elif e[\"status\"] == \"listed\" and e[\"\
+        type\"] in (\"url\", \"hash\"):\n            why = f\"{e['ref']}: listed on\
+        \ URLhaus\"\n        else:\n            continue\n        item = found.setdefault(e[\"\
+        value\"], {\"type\": e[\"type\"], \"why\": []})\n        item[\"why\"].append(why)\n\
+        \    return found\n\n\ndef with_outcome(case, outcome):\n    \"\"\"Replace\
+        \ the next step in the case summary with what the person decided.\"\"\"\n\
+        \    return \"\\n\".join(NEXT + outcome if line.startswith(NEXT) else line\n\
+        \                     for line in (case.get(\"description\") or \"\").split(\"\
+        \\n\"))\n\n\ndef last_change(events):\n    \"\"\"Return (event, new value)\
+        \ for the newest change of the decision.\"\"\"\n    last = (None, None)\n\
+        \    for event in sorted(events, key=lambda e: e.get(\"created_at\") or \"\
+        \"):\n        for change in event.get(\"changes\") or []:\n            if\
+        \ change.get(\"field\") == \"human_decision\":\n                last = (event,\
+        \ change.get(\"new\"))\n    return last\n\n\ndef person_behind(event):\n \
+        \   \"\"\"Return the ID of the person who made this change directly, or None.\"\
+        \"\"\n    actor = (event or {}).get(\"actor\") or {}\n    if actor.get(\"\
+        actor_type\") != \"user\" or actor.get(\"via\") is not None:\n        return\
+        \ None\n    return actor.get(\"actor_id\")\n\n\ndef main(case, events):\n\
+        \    events = events[\"events\"] if isinstance(events, dict) else events\n\
+        \    keep = {\"action\": \"wait\", \"rows\": [], \"comment\": None, \"fields\"\
+        : {}, \"tags\": [], \"status\": None,\n            \"description\": None}\
+        \   # None leaves the case summary as it is\n    tags = [t[\"ref\"] for t\
+        \ in case.get(\"tags\") or []]\n    decision = field(case, \"human_decision\"\
+        )\n    if WAITING not in tags or decision == \"pending\":\n        return\
+        \ keep\n    lookup = (case.get(\"payload\") or {}).get(\"lookup\") or {}\n\
+        \    blocks = to_block(lookup.get(\"evidence\") or [])\n    listing = [f\"\
+        - {b['type']} `{defang(v)}` ({'; '.join(b['why'])})\" for v, b in blocks.items()]\
+        \ \\\n        or [\"- nothing: no indicator has enough evidence to block\"\
+        ]\n    keep.update(tags=tags, status=case.get(\"status\"))\n\n    if decision\
+        \ not in (\"approve\", \"reject\"):\n        return {**keep, \"action\": \"\
+        ask\", \"fields\": {\"human_decision\": \"pending\"}, \"comment\": \"\\n\"\
+        .join(\n            [f\"**Approval needed** for the verdict: {field(case,\
+        \ 'triage_verdict')}\", \"\",\n             \"Approving adds these to the\
+        \ blocklist table:\", \"\", *listing, \"\",\n             \"Set **Human decision**\
+        \ on this case to approve or reject. \"\n             \"It is picked up within\
+        \ about a minute.\"])}\n\n    event, value = last_change(events)\n    if event\
+        \ and value != decision:   # changed while this run was reading the case\n\
+        \        return {**keep, \"action\": \"wait\"}\n    person = person_behind(event)\n\
+        \    if not person:\n        return {**keep, \"action\": \"refuse\", \"fields\"\
+        : {\"human_decision\": \"pending\"}, \"comment\":\n                \"**Decision\
+        \ ignored:** it was not set by a person on the case page. \"\n           \
+        \     \"The case is still waiting for approval.\"}\n\n    tags = [t for t\
+        \ in tags if t not in (WAITING, \"needs-review\")]\n    if decision == \"\
+        reject\":\n        return {**keep, \"action\": \"reject\", \"tags\": tags\
+        \ + [\"rejected\"], \"status\": \"in_progress\",\n                \"description\"\
+        : with_outcome(case, \"Rejected by a person. Set the right label.\"),\n  \
+        \              \"comment\": \"**Rejected by a person.** Nothing was blocked.\
+        \ The case stays open.\"}\n    mode = lookup.get(\"mode\") or \"unknown\"\n\
+        \    rows = [{\"indicator\": v, \"indicator_type\": b[\"type\"], \"evidence\"\
+        : \"; \".join(b[\"why\"]),\n             \"case_ref\": case[\"short_id\"],\
+        \ \"approved_by\": person, \"mode\": mode}\n            for v, b in blocks.items()]\n\
+        \    return {**keep, \"action\": \"approve\", \"rows\": rows, \"tags\": tags\
+        \ + [\"approved\"],\n            \"status\": \"resolved\",\n            \"\
+        description\": with_outcome(case, \"None. Approved by a person.\"), \"comment\"\
+        : \"\\n\".join(\n                [\"**Approved by a person.** Added to the\
+        \ blocklist table:\", \"\", *listing])}\n"
+      timeout_seconds: 60
+    depends_on:
+    - read_events
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: update_blocked_case
+    description: Close the loop after blocking
+    action: core.cases.update_case
+    args:
+      case_id: ${{ ACTIONS.each_case.result.id }}
+      create_missing_tags: true
+      description: ${{ ACTIONS.settle.result.description }}
+      status: ${{ ACTIONS.settle.result.status }}
+      tags: ${{ ACTIONS.settle.result.tags }}
+    depends_on:
+    - add_to_blocklist
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  - ref: update_other_case
+    description: Ask, reject or refuse; nothing is blocked
+    action: core.cases.update_case
+    args:
+      case_id: ${{ ACTIONS.each_case.result.id }}
+      create_missing_tags: true
+      description: ${{ ACTIONS.settle.result.description }}
+      fields: ${{ ACTIONS.settle.result.fields }}
+      status: ${{ ACTIONS.settle.result.status }}
+      tags: ${{ ACTIONS.settle.result.tags }}
+    depends_on:
+    - act_or_not
+    run_if: ${{ FN.length(ACTIONS.settle.result.rows) == 0 }}
+    retry_policy:
+      max_attempts: 1
+      timeout: 300
+    start_delay: 0.0
+    join_strategy: all
+    mask_output: false
+    unsafe_disable_secret_error_withholding: false
+  config:
+    environment: default
+    timeout: 300.0
+  triggers: []
