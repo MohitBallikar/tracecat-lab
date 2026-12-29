@@ -1,6 +1,10 @@
 # tracecat-lab
 A short PoC of the agentic capabilities and use-cases within Tracecat SOAR
 
+
+https://github.com/user-attachments/assets/69d98ebd-9881-44d9-8194-dadc97f5f328
+
+
 ## Agentic file triage
 A submitted file becomes a case. Code looks up its indicators, fixed rules settle the clearly malicious ones, an AI
 agent weighs the rest, and a person approves any block.
