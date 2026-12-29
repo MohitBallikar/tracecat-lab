@@ -1,0 +1,10 @@
+From: updates@example.org
+To: sam@example.com
+Subject: Your report is ready
+Date: Mon, 21 Dec 2026 09:14:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Open http://reports.example.org/q4 to continue.
+
+"}], "lookup_evidence": [{"ref": "vt-1", "status": "known", "malicious": 0, "harmless": 90}], "all_indicators_kept": true, "verdict": "benign"

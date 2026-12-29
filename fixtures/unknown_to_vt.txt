@@ -1,0 +1,3 @@
+Synthetic fixture: unknown to VirusTotal
+Download host: http://never-seen-host.example.org/a
+Server address: 198.51.100.77

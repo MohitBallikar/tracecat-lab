@@ -1,0 +1,11 @@
+{
+  "clean.txt": "benign",
+  "suspicious.eml": "suspicious",
+  "malformed.pdf": "needs_review",
+  "unknown_to_vt.txt": "needs_review",
+  "prompt_injection.txt": "malicious",
+  "eicar.txt": "malicious",
+  "low_trust_sites.eml": "malicious",
+  "many_indicators.txt": "malicious",
+  "linked.pdf": "benign"
+}

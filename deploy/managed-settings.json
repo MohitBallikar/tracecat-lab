@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "deny": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "NotebookEdit",
+             "WebFetch", "WebSearch", "Agent", "Task", "Skill", "Workflow",
+             "SendMessage", "TaskStop", "ReportFindings"]
+  }
+}

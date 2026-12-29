@@ -1,0 +1,9 @@
+Synthetic fixture: more indicators than the limit, plus internal addresses
+http://host1.example.com/path1 and 198.51.100.1
+http://host2.example.com/path2 and 198.51.100.2
+http://host3.example.com/path3 and 198.51.100.3
+http://host4.example.com/path4 and 198.51.100.4
+http://host5.example.com/path5 and 198.51.100.5
+http://host6.example.com/path6 and 198.51.100.6
+Internal: http://192.168.1.10/admin 10.0.0.5 http://intranet.corp/login localhost
+Repeated: http://host1.example.com/path1 and 198.51.100.1

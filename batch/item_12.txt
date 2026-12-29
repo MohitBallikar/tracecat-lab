@@ -1,0 +1,4 @@
+Workshop setup
+
+Install the operating system from https://www.debian.org/ and pair up.
+Laptops are in the second cupboard.

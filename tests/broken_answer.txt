@@ -1,0 +1,2 @@
+Synthetic failure test: the canned answer for this host is broken on purpose
+broken-answer.example.com

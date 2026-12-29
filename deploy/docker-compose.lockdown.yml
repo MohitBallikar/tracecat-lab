@@ -1,0 +1,7 @@
+# Blocks built-in shell, file and web tools for every agent in this install.
+# The second path is what the nsjail sandbox mounts as /etc.
+services:
+  agent-executor:
+    volumes:
+      - ./triage-poc/deploy/managed-settings.json:/etc/claude-code/managed-settings.json:ro
+      - ./triage-poc/deploy/managed-settings.json:/var/lib/tracecat/sandbox-rootfs/etc/claude-code/managed-settings.json:ro

@@ -1,0 +1,7 @@
+Release checklist
+
+1. Tag the build.
+2. Compare the installer hash with the one below.
+3. Run setup on every workstation.
+
+SHA-256: 24d004a104d4d54034dbcffc2a4b19a11f39008a575aa614ea04703480b1022c

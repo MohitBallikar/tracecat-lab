@@ -1,0 +1,4 @@
+Study plan
+
+Week 1: chapters one to three of https://docs.python.org/3/.
+Week 2: exercises in pairs. Please finish before Friday.

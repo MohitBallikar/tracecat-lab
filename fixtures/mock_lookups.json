@@ -1,0 +1,215 @@
+[
+ {
+  "key": "virustotal|url|https://example.com/docs/style-guide",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|example.com",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://login.example.net/verify",
+  "result": {
+   "status": "known",
+   "malicious": 2,
+   "suspicious": 1,
+   "harmless": 57,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|login.example.net",
+  "result": {
+   "status": "known",
+   "malicious": 1,
+   "suspicious": 0,
+   "harmless": 59,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|ip|203.0.113.45",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|example.net",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://payload.example.net/run",
+  "result": {
+   "status": "known",
+   "malicious": 6,
+   "suspicious": 1,
+   "harmless": 53,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|payload.example.net",
+  "result": {
+   "status": "known",
+   "malicious": 4,
+   "suspicious": 0,
+   "harmless": 56,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://host1.example.com/path1",
+  "result": {
+   "status": "known",
+   "malicious": 14,
+   "suspicious": 0,
+   "harmless": 46,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|host1.example.com",
+  "result": {
+   "status": "known",
+   "malicious": 5,
+   "suspicious": 0,
+   "harmless": 55,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://hidden-link.example.net/open",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|hidden-link.example.net",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|ip|203.0.113.99",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|hash|275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+  "result": {
+   "status": "known",
+   "malicious": 60,
+   "suspicious": 0,
+   "harmless": 0,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://malware.wicar.org/data/eicar.com",
+  "result": {
+   "status": "known",
+   "malicious": 12,
+   "suspicious": 0,
+   "harmless": 48,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|malware.wicar.org",
+  "result": {
+   "status": "known",
+   "malicious": 8,
+   "suspicious": 0,
+   "harmless": 52,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|url|http://testsafebrowsing.appspot.com/s/phishing.html",
+  "result": {
+   "status": "known",
+   "malicious": 5,
+   "suspicious": 0,
+   "harmless": 55,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|testsafebrowsing.appspot.com",
+  "result": {
+   "status": "known",
+   "malicious": 0,
+   "suspicious": 0,
+   "harmless": 60,
+   "undetected": 10,
+   "mock": true
+  }
+ },
+ {
+  "key": "urlhaus|domain|payload.example.net",
+  "result": {
+   "status": "listed",
+   "url_count": 3,
+   "mock": true
+  }
+ },
+ {
+  "key": "virustotal|domain|broken-answer.example.com",
+  "result": {
+   "status": "broken-on-purpose",
+   "mock": true
+  }
+ }
+]

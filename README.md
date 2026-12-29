@@ -43,6 +43,7 @@ See [test results](docs/test_results.md).
 | [`workflows/file_triage.yaml`](workflows/file_triage.yaml) | Main workflow |
 | [`workflows/case_approval.yaml`](workflows/case_approval.yaml) | Human approval workflow |
 | [`agents/file_triage_analyst.json`](agents/file_triage_analyst.json) | Agent instructions and answer format |
+| [`getting-started/`](getting-started/README.md) | Set it up yourself, with all source files, tests and sample files |
 
 Built on Tracecat 1.6.0 in a local lab. The workflow files do not include secrets, tables or case fields;
 `docs/process.md` lists what to create.

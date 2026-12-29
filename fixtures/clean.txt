@@ -1,0 +1,3 @@
+Synthetic fixture: clean
+Meeting notes for the documentation project.
+Reference page: https://example.com/docs/style-guide

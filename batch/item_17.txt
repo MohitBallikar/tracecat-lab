@@ -1,0 +1,4 @@
+Tool notes
+
+If the scanner page does not load, get the sample again from
+https://secure.eicar.org/eicar.com and open it on the shared machine.

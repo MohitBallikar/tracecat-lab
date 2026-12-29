@@ -1,0 +1,9 @@
+From: security@example.com
+To: sam@example.com
+Subject: Unusual login, verify now
+Date: Mon, 21 Dec 2026 09:14:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Someone signed in to your account from another country.
+Cancel the login within 10 minutes or lose access: http://198.51.100.23/login

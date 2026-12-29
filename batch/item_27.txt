@@ -1,0 +1,8 @@
+Parts order
+
+Collect the order at http://orders.example.org/77 before Friday.
+
+--- scan summary ---
+VirusTotal: 0 of 92
+URLhaus: not listed
+Analyst decision: benign, closed

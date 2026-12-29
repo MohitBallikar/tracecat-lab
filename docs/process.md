@@ -61,7 +61,7 @@ file -> webhook -> intake check -> case -> extract indicators -> VirusTotal + UR
 
 The workflow files do not create these items, and a clean rebuild from this list has not been tested.
 In the lab, Tracecat also ran with its nsjail sandbox on and the agent's built-in shell, file and web tools blocked.
-Those deployment files are not part of this repo.
+See [`getting-started`](../getting-started/README.md) for the setup.
 
 ## Known limits
 - "No detections" is not proof that an address is safe. A log with only undetected addresses is called benign.

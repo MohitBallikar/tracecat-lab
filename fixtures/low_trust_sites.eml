@@ -1,0 +1,11 @@
+From: "IT Support" <helpdesk@example.net>
+Reply-To: collector@example.org
+To: analyst@example.com
+Subject: Synthetic fixture: security test sites
+Date: Fri, 25 Dec 2026 11:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<p>Your mailbox is full. <a href="http://testsafebrowsing.appspot.com/s/phishing.html">Restore access</a></p>
+<p>Or install the update from hxxp://malware[.]wicar[.]org/data/eicar.com</p>
+<p>Checksum: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f</p>

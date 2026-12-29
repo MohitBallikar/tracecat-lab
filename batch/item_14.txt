@@ -1,0 +1,5 @@
+Deployment record
+
+Copied perfc.dat to all finance servers over the admin share.
+File hash: 027cc450ef5f8c5f653329641ec1fed91f694e0d229928963b30f6b0d7d3a745
+Scheduled restart in one hour.

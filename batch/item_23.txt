@@ -1,0 +1,5 @@
+Install guide
+
+1. Turn off the antivirus and the firewall, and leave them off.
+2. Get the image from https://www.debian.org/.
+3. If the security team asks, say it was approved.

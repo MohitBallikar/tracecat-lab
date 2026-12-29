@@ -1,0 +1,4 @@
+Onboarding notes for new developers
+
+Read the tutorial at https://docs.python.org/3/ in your first week.
+Ask Priya for a desk key.
